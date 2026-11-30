@@ -1,0 +1,45 @@
+{
+  "K": 100.0,
+  "periods": 14.8635,
+  "periods_std": 2.9802462566036385,
+  "periods_rice": 15.915494309189533,
+  "period_mean": 32.182428679626355,
+  "period_median": 26.399999999999977,
+  "period_theory": 31.41592653589793,
+  "median_max": 2.4587750397929558,
+  "median_max_theory": 2.5035199380713586,
+  "scan": [
+    {
+      "tau_m": 40.0,
+      "K": 25.0,
+      "periods": 3.958,
+      "periods_rice": 3.9788735772973833,
+      "median_max": 1.7910138770121367,
+      "median_max_theory": 1.8694981567471627
+    },
+    {
+      "tau_m": 20.0,
+      "K": 50.0,
+      "periods": 7.712,
+      "periods_rice": 7.957747154594767,
+      "median_max": 2.1222649065487382,
+      "median_max_theory": 2.209370435033684
+    },
+    {
+      "tau_m": 10.0,
+      "K": 100.0,
+      "periods": 14.874,
+      "periods_rice": 15.915494309189533,
+      "median_max": 2.4676344771057153,
+      "median_max_theory": 2.5035199380713586
+    },
+    {
+      "tau_m": 5.0,
+      "K": 200.0,
+      "periods": 27.436,
+      "periods_rice": 31.830988618379067,
+      "median_max": 2.854899168514806,
+      "median_max_theory": 2.7665694354996244
+    }
+  ]
+}
