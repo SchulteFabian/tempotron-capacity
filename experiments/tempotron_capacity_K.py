@@ -45,6 +45,14 @@ ALPHA_OFFSETS = [-0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.45]
 N_DATASETS = 20
 MAX_EPOCHS = 20000
 
+# Round 2: loads added after the first scan, where the crossing lay outside the first grid
+ALPHAS_ROUND2 = {
+    ("once", 25): [3.55, 3.7, 3.85, 4.0],
+    ("once", 200): [1.6, 2.0, 2.4, 2.8, 3.1],
+    ("once", 400): [1.2, 1.6, 2.0, 2.4, 2.8],
+    ("poisson", 400): [2.0, 2.4, 2.7, 3.0],
+}
+
 
 def tau_m_of(K):
     """Membrane time constant for a given K (tau_s = tau_m / TAU_RATIO)."""
@@ -63,9 +71,11 @@ def default_alphas(data, K):
     return [round(centre + d, 2) for d in ALPHA_OFFSETS]
 
 
-def jobs():
-    """All (data, K, alpha) combinations, one cluster array task each."""
-    return [(data, K, a) for data in DATA_TYPES for K in KS for a in default_alphas(data, K)]
+def jobs(round_=1):
+    """All (data, K, alpha) combinations of one round, one cluster array task each."""
+    if round_ == 1:
+        return [(data, K, a) for data in DATA_TYPES for K in KS for a in default_alphas(data, K)]
+    return [(data, K, a) for (data, K), alphas in ALPHAS_ROUND2.items() for a in alphas]
 
 
 def result_name(data):
@@ -115,16 +125,18 @@ def _arguments(parser):
     parser.add_argument("--job", type=int, default=None,
                         help="run job number JOB of --list-jobs (sets data, K, alpha and the tag)")
     parser.add_argument("--list-jobs", action="store_true", help="print the jobs and exit")
+    parser.add_argument("--round", type=int, default=1, choices=[1, 2],
+                        help="which job list --job and --list-jobs use (default: 1)")
 
 
 def main():
     args = runner.parse_args("Tempotron capacity as a function of K", _arguments)
     if args.list_jobs:
-        for i, (data, K, a) in enumerate(jobs()):
+        for i, (data, K, a) in enumerate(jobs(args.round)):
             print(f"{i:3d}: data = {data:7s} K = {K:4g}  tau_m = {tau_m_of(K):5.2f} ms  alpha = {a}")
         return
     if args.job is not None:
-        args.data, K, alpha = jobs()[args.job]
+        args.data, K, alpha = jobs(args.round)[args.job]
         Ks, alphas_of_K = [K], lambda K: [alpha]
         args.tag = args.tag or f"K{K:g}_alpha{alpha:g}"
     else:

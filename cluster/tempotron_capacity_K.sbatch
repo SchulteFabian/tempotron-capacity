@@ -24,4 +24,4 @@ module load python-3.10.2-gcc-8.5.0-f6bu3ie
 source venv/bin/activate
 
 echo "Task $SLURM_ARRAY_TASK_ID on $(hostname)"
-python -u -m experiments.tempotron_capacity_K --job "$SLURM_ARRAY_TASK_ID"
+python -u -m experiments.tempotron_capacity_K --round "${1:-1}" --job "$SLURM_ARRAY_TASK_ID"
