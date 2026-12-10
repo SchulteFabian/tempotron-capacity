@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tempotron capacity vs K (once and poisson data): one array task per (data, K, alpha).
-# 70 tasks (2 data types x 5 K x 7 alphas), each runs the 20 datasets of its job in parallel.
+# 90 tasks (2 data types x 5 K x 9 alphas), each runs the 20 datasets of its job in parallel.
 # The job list:  python -m experiments.tempotron_capacity_K --list-jobs
 #
 # Setup:    project folder on the cluster (git clone / git pull), venv with cluster/requirements.txt
@@ -12,7 +12,7 @@
 #               python -m experiments.tempotron_capacity_K --data poisson --merge
 
 #SBATCH --job-name=tp_K
-#SBATCH --array=0-69
+#SBATCH --array=0-89
 #SBATCH --cpus-per-task=20          # = datasets per job, one core each
 #SBATCH --mem-per-cpu=1500M
 #SBATCH --time=12:00:00
