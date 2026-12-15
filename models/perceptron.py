@@ -21,19 +21,32 @@ W_STD = 1e-3                      # std of the initial weights
 # ---------------------------------------------------------------------------
 
 
-def make_dataset(N, P, rng, f=0.5):
-    """P random binary patterns with balanced labels.
+def make_dataset(N, P, rng, f=0.5, kind="binary"):
+    """P random input patterns with balanced labels.
 
-    Each input is 1 with probability f (coding level) and 0 otherwise,
-    independently. Exactly P/2 patterns get label 1, the rest label 0.
+    kind
+    ----
+    "binary"      : x_i = 1 with probability f, else 0 (as before)
+    "uniform"     : x_i ~ U(0, 2f), non-negative rates with mean f
+    "exponential" : x_i ~ Exp(mean f), non-negative, skewed like firing rates
+    "gaussian"    : x_i ~ N(0, 1), the classical Gardner setting (can be negative)
 
     Returns
     -------
-    X : (P, N) array with entries in {0, 1} (as floats)
+    X : (P, N) float array
     y : (P,) labels in {0, 1}
     """
     assert P % 2 == 0, "P must be even for an exact 50/50 label split"
-    X = (rng.random((P, N)) < f).astype(float)
+    if kind == "binary":
+        X = (rng.random((P, N)) < f).astype(float)
+    elif kind == "uniform":
+        X = rng.uniform(0.0, 2 * f, size=(P, N))
+    elif kind == "exponential":
+        X = rng.exponential(f, size=(P, N))
+    elif kind == "gaussian":
+        X = rng.standard_normal((P, N))
+    else:
+        raise ValueError(f"unknown kind: {kind}")
     y = np.repeat([0, 1], P // 2)
     rng.shuffle(y)
     return X, y
