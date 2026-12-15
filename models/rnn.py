@@ -121,6 +121,28 @@ def make_weights(N, gen, n_clusters=1, p_in=0.1, p_out=None, q_in=0.0, q_out=Non
     return W, cluster_of
 
 
+def label_hebbian_weights(X, y, c, shuffle_gen=None):
+    """Recurrent weights from a label-modulated Hebbian rule (built from the input patterns).
+
+    M = sum_mu s_mu xi^mu (xi^mu)^T with centred inputs xi = x - 1/2 and s_mu = +1 for label 1,
+    -1 for label 0: for a label-1 pattern, neurons with the same bit excite each other and
+    neurons with different bits inhibit each other; for label 0 the other way round.
+    W = c / N * M / std(M) (zero diagonal), so the typical weight is c / N for every P.
+
+    shuffle_gen : a torch.Generator to shuffle the labels first (control: same statistics,
+                  no information about the true labels); None uses the true labels.
+    """
+    y = torch.as_tensor(y, dtype=torch.float32)
+    s = 2 * y - 1
+    if shuffle_gen is not None:
+        s = s[torch.randperm(len(s), generator=shuffle_gen)]
+    xi = X - 0.5
+    M = (xi * s[:, None]).T @ xi
+    M.fill_diagonal_(0.0)
+    off_diag = ~torch.eye(X.shape[1], dtype=torch.bool)
+    return c / X.shape[1] * M / M[off_diag].std()
+
+
 # ---------------------------------------------------------------------------
 # Simulation
 # ---------------------------------------------------------------------------
@@ -216,15 +238,26 @@ def synchrony(events, P, N, groups, bin_ms=10.0):
     return R[same & off_diag].mean().item(), R[~same].mean().item()
 
 
-def tune_I0(X, W, gen_seed=0, lo=0.0, hi=0.8, target=1.0, n_iter=9, gain=GAIN, sigma=SIGMA):
-    """Bisection on I0 so that the network fires `target` spikes per neuron and pattern on average."""
-    P, N = X.shape
+def tune_level(make_drive, W, lo, hi, target=1.0, n_iter=9):
+    """Bisection on the drive level q (e.g. I0 or r0) so that the network fires `target` spikes
+    per neuron and pattern on average.
+
+    make_drive(q) must return a new encoder with level q, always with the same noise seed;
+    the mean spike count must increase with q, and [lo, hi] must contain the answer.
+    """
     for _ in range(n_iter):
         mid = (lo + hi) / 2
-        drive = NoisyCurrent(X, torch.Generator().manual_seed(gen_seed), I0=mid, gain=gain, sigma=sigma)
+        drive = make_drive(mid)
         events, _ = simulate_network(drive, W)
+        P, N = drive.shape
         if spike_counts(events, P, N).float().mean() < target:
             lo = mid
         else:
             hi = mid
     return (lo + hi) / 2
+
+
+def tune_I0(X, W, gen_seed=0, lo=0.0, hi=0.8, target=1.0, n_iter=9, gain=GAIN, sigma=SIGMA):
+    """Bisection on I0 of NoisyCurrent so that the network fires `target` spikes per neuron and pattern."""
+    return tune_level(lambda q: NoisyCurrent(X, torch.Generator().manual_seed(gen_seed), I0=q, gain=gain, sigma=sigma),
+                      W, lo, hi, target, n_iter)
