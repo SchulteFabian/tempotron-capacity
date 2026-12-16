@@ -180,8 +180,8 @@ def simulate_network(drive, W=None, burn=BURN, n_record=0):
                 if k >= 0:
                     p_idx, n_idx = spiked.nonzero(as_tuple=True)
                     ev_k.append(torch.full((len(p_idx),), k))
-                    ev_p.append(p_idx)
-                    ev_n.append(n_idx)
+                    ev_p.append(p_idx.clone())
+                    ev_n.append(n_idx.clone())
                 V = torch.where(spiked, torch.zeros_like(V), V)
                 ref = torch.where(spiked, torch.full_like(ref, T_REF), ref)
                 if W is not None:
