@@ -13,7 +13,7 @@
 #SBATCH --job-name=tp_rnn
 #SBATCH --array=0-152
 #SBATCH --cpus-per-task=20          # = datasets per job, one core each
-#SBATCH --mem-per-cpu=4000M
+#SBATCH --mem-per-cpu=8000M
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/%x_%a.out
 
