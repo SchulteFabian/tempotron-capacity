@@ -164,7 +164,8 @@ def simulate_network(drive, W=None, burn=BURN, n_record=0):
     V = torch.zeros(P, N)
     s_rec = torch.zeros(P, N)
     ref = torch.zeros(P, N)
-    ev_k, ev_p, ev_n = [], [], []
+    ev = torch.empty((3, 4 * P * N), dtype=torch.int32)   # rows: step, pattern, neuron; room for 4 spikes per neuron 
+    n_ev = 0
     V_rec = torch.zeros(n_steps, n_record, N)
     with torch.no_grad():
         for k in range(-n_burn, n_steps):
@@ -178,16 +179,18 @@ def simulate_network(drive, W=None, burn=BURN, n_record=0):
                 V_rec[k] = V[:n_record]
             if spiked.any():
                 if k >= 0:
-                    p_idx, n_idx = spiked.nonzero(as_tuple=True)
-                    ev_k.append(torch.full((len(p_idx),), k))
-                    ev_p.append(p_idx.clone())
-                    ev_n.append(n_idx.clone())
+                    idx = spiked.nonzero()                 # (n, 2): pattern, neuron of each spike
+                    n = idx.shape[0]
+                    while n_ev + n > ev.shape[1]:          # full: double the storage (rare)
+                        ev = torch.cat([ev, torch.empty_like(ev)], dim=1)
+                    ev[0, n_ev:n_ev + n] = k
+                    ev[1:, n_ev:n_ev + n] = idx.T
+                    n_ev += n
                 V = torch.where(spiked, torch.zeros_like(V), V)
                 ref = torch.where(spiked, torch.full_like(ref, T_REF), ref)
                 if W is not None:
                     s_rec = s_rec + spiked.float() @ W.T
-    empty = torch.zeros(0, dtype=torch.long)
-    events = tuple(torch.cat(e) if e else empty for e in (ev_k, ev_p, ev_n))
+    events = tuple(ev[i, :n_ev].long() for i in range(3))
     return events, V_rec
 
 
