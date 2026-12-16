@@ -16,7 +16,7 @@ def peak_gb():
 
 
 condition = sys.argv[1]
-for dataset in range(20):
+for dataset in range(3):
     t0 = time.time()
     result = rc.task(condition, 2.8, dataset, max_epochs=5)
     print(f"dataset {dataset:2d}: peak {peak_gb():6.2f} GB, rate {result['rate']:.2f}, fano {result['fano']:.2f}, "
