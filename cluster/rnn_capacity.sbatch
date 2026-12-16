@@ -13,18 +13,14 @@
 #SBATCH --job-name=tp_rnn
 #SBATCH --array=0-152
 #SBATCH --cpus-per-task=20          # = datasets per job, one core each
-#SBATCH --mem-per-cpu=4000M
+#SBATCH --mem-per-cpu=2000M
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/%x_%a.out
 
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-
+export MALLOC_ARENA_MAX=2
 module load python-3.10.2-gcc-8.5.0-f6bu3ie
 source venv/bin/activate
 
 echo "Task $SLURM_ARRAY_TASK_ID on $(hostname)"
-export OMP_NUM_THREADS=1
-export MKL_NUM_THREADS=1
-export OPENBLAS_NUM_THREADS=1
-export MALLOC_ARENA_MAX=2
 python -u -m experiments.rnn_capacity --job "$SLURM_ARRAY_TASK_ID"
