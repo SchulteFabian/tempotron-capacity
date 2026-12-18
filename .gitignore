@@ -21,6 +21,7 @@ results/archive/
 # Cluster 
 venv/
 results/*_part-*.csv
+results/sync_pilot/
 
 
 # Local notebooks and exploration results, not part of the project
